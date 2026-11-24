@@ -37,6 +37,7 @@ typedef enum {
     RPROFREP_STATUS_CODE_NOT_FOUND,
     RPROFREP_STATUS_CODE_NOT_INIT,
     RPROFREP_STATUS_CODE_AMD_ERROR,
+    RPROFREP_STATUS_CODE_BREAK,
     RPROFREP_NB_STATUS
 } rprofrep_status_code_t;
 
@@ -96,10 +97,10 @@ static inline rprofrep_status_t __rprofrep_wrap_status_fmt(
 #define RPROFREP_STATUS_NOT_FOUND(...)          __RPROFREP_WRAP_STATUS(RPROFREP_STATUS_CODE_NOT_FOUND,      "Something is missing",         ##__VA_ARGS__)
 #define RPROFREP_STATUS_NOT_INIT(...)           __RPROFREP_WRAP_STATUS(RPROFREP_STATUS_CODE_NOT_INIT,       "Unitialization",               ##__VA_ARGS__)
 #define RPROFREP_STATUS_AMD_ERROR(...)          __RPROFREP_WRAP_STATUS(RPROFREP_STATUS_CODE_AMD_ERROR,      "AMD Error",                    ##__VA_ARGS__)
-
+#define RPROFREP_STATUS_BREAK                  (rprofrep_status_t) {.code = RPROFREP_STATUS_CODE_BREAK, .msg = NULL, .file = NULL, .func = NULL, .line = 0}
 
 #define rprofrep_status_is_success(status) ((status).code == RPROFREP_STATUS_CODE_SUCCESS)
-
+#define rprofrep_status_is_break(status)   ((status).code == RPROFREP_STATUS_CODE_BREAK)
 
 static inline void rprofrep_log_status(rprofrep_status_t status) {
     if (status.code == RPROFREP_STATUS_CODE_SUCCESS) return; // success, nothing to log
