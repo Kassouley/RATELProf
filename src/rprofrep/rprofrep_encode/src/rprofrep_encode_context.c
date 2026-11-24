@@ -61,7 +61,8 @@ rprofrep_status_t rprofrep_encode_context_destroy(rprofrep_encode_context_t* ctx
         RPROFREP_SECTION_KERNEL,
         RPROFREP_SECTION_CID,
         RPROFREP_SECTION_API_DATA,
-        RPROFREP_SECTION_OFFSETS
+        RPROFREP_SECTION_OFFSETS,
+        RPROFREP_SECTION_MONITORING
     };
 
     for (size_t i = 0; i < sizeof(order)/sizeof(order[0]); i++)
