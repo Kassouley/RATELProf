@@ -7,6 +7,7 @@
 #include <dlfcn.h>
 #include <ratelprof.h>
 #include <ratelprof_ext.h>
+#include "ratelmon_support.h"
 
 typedef struct ratelprof_plugin_s ratelprof_plugin_t;
 
@@ -63,8 +64,10 @@ ratelprof_status_t onLoad()
     );
     
     open_plugin_manager(&plugin_manager);
-    plugin_manager.plugin_initialize(&plugin);
-    LOG(LOG_LEVEL_DEBUG, "Initializing RATELProf. . . Done\r");
+    RATELPROF_TRY(
+        plugin_manager.plugin_initialize(&plugin),
+        LOG(LOG_LEVEL_FATAL, "Failed to initialize plugin.\n")
+    );
 
     // Callback set
     api_callback_handler_t callback_handler;
@@ -120,6 +123,12 @@ ratelprof_status_t onLoad()
 
     ratelprof_activity_pool_init(props);
 
+    const char *output_path = getenv("RATELPROF_MONITORING_FILENAME");
+    if (output_path) {
+        LOG_IF(is_main_rank(), LOG_LEVEL_INFO, "Starting RATELMonitor daemon . . .\n");
+        ratelmonitor_start(output_path);
+    }
+
     LOG_IF(is_main_rank(), LOG_LEVEL_INFO, "Starting profiling . . .\n");
     ratelprof_start();
 
@@ -131,6 +140,9 @@ ratelprof_status_t onLoad()
 void onExit()
 {
     ratelprof_stop();
+    
+    ratelmonitor_stop();
+
     if (is_main_rank()) printf("\n");
     LOG_IF(is_main_rank(), LOG_LEVEL_INFO, "Profiling finished.\n");
 

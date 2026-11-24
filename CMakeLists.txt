@@ -32,6 +32,9 @@ TARGET_COMPILE_OPTIONS(lsgpu_query PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/
 # liborkh Build
 ADD_SUBDIRECTORY(external/liborkh)
 
+# RATELMonitor Build
+ADD_SUBDIRECTORY(external/RATELMonitor)
+
 # RATELProf Build
 ADD_SUBDIRECTORY(src/core)
 ADD_SUBDIRECTORY(src/ext)
