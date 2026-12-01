@@ -17,7 +17,9 @@ local function handle_profile_option(options)
     local log_level = ratelprof.get_opt_val(options, "log-level")
     if log_level then env.set_env(ratelprof.consts._ENV.LOG_LEVEL, log_level) end
 
-    
+    local monitoring = ratelprof.get_opt_val(options, "monitoring")
+    if monitoring then env.set_env(ratelprof.consts._ENV.MONITORING_FILENAME, "/tmp/ratelmonitor.log") end
+
     local lib_path = options_helper.parse_list_option(options, "lib-path")
 
     local paths_to_set = {}

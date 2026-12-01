@@ -1,7 +1,6 @@
 #ifndef RATELMON_SUPPORT_H
 #define RATELMON_SUPPORT_H
 
-#include <errno.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,6 +8,8 @@
 #include <stdatomic.h>
 
 #include <ratelmonitor.h>
+
+#include "memory_structure/msgpack.h"
 
 static atomic_bool worker_stopped = ATOMIC_VAR_INIT(false);
 
@@ -24,61 +25,85 @@ static bool worker_should_stop(ratelmonitor_sampling_context_t *ctx)
     return atomic_load(&worker_stopped);
 }
 
-static void write_sample(ratelmonitor_sample_t *sample, void *user_data)
+
+static void write_sample(ratelmonitor_sample_t *sample, size_t index, void *user_data)
 {
-    FILE *csv = (FILE *) user_data;
-    if (sample == NULL || sample->gpu == NULL || csv == NULL)
+    msgpack_buffer_t *buffer = (msgpack_buffer_t *) user_data;
+    if (sample == NULL || sample->gpu == NULL || buffer == NULL)
         return;
 
-    fprintf(csv, "%" PRIu64 ",%u,%d,%" PRId64 ",%" PRId64 "\n",
-            sample->timestamp, sample->gpu->node_id,
-            sample->gpu_usage_percent, sample->gpu_vram_used,
-            sample->gpu_power_watts);
-    fflush(csv);
+    if (index == 0) {
+        msgpack_encode_uint(buffer, sample->timestamp);
+    }
+    msgpack_encode_uint(buffer, sample->gpu->node_id);
+    msgpack_encode_int(buffer, sample->gpu_usage_percent);
+    msgpack_encode_int(buffer, sample->gpu_vram_used);
+    msgpack_encode_int(buffer, sample->gpu_power_watts);
 }
 
 static ratelmonitor_status_t monitor_worker(void *user_data)
 {
+    ratelmonitor_status_t status = RATELMONITOR_STATUS_SUCCESS;
+
     const char *output_path = (const char *)user_data;
     if (output_path == NULL) {
         return RATELMONITOR_STATUS_INVALID_PTR;
     }
 
-    FILE *csv = fopen(output_path, "w");
-    if (csv == NULL) {
-        fprintf(stderr, "ratelmonitor: cannot open CSV %s: %s\n",
-                output_path, strerror(errno));
-        return RATELMONITOR_STATUS_OPEN_FAILED;
+    const char *interval_text = getenv("RATELMONITOR_INTERVAL_MS");
+    uint64_t interval_ms = 1000;
+    if (interval_text != NULL) {
+        char *end = NULL;
+        interval_ms = strtoull(interval_text, &end, 10);
+        if (end == interval_text || *end != '\0' || interval_ms == 0)
+            status = RATELMONITOR_STATUS_INVALID_VALUE;
     }
-    fprintf(csv, "timestamp_ns,node_id,gpu_usage_percent,"
-                 "vram_used_bytes,power_watts\n");
-    fflush(csv);
 
     ratelmonitor_gpu_t *gpus = NULL;
     size_t gpu_count = 0;
-    ratelmonitor_status_t status = ratelmonitor_discover_gpus(&gpus, &gpu_count);
+    status = ratelmonitor_discover_gpus(&gpus, &gpu_count);
+
     if (status == RATELMONITOR_STATUS_SUCCESS && gpu_count > 0) {
-        const char *interval_text = getenv("RATELMONITOR_INTERVAL_MS");
-        uint64_t interval_ms = 1000;
-        if (interval_text != NULL) {
-            char *end = NULL;
-            interval_ms = strtoull(interval_text, &end, 10);
-            if (end == interval_text || *end != '\0' || interval_ms == 0)
-                status = RATELMONITOR_STATUS_INVALID_VALUE;
+        msgpack_buffer_t *buffer = malloc(sizeof(msgpack_buffer_t));
+        if (buffer == NULL) {
+            return RATELMONITOR_STATUS_OUT_OF_MEMORY;
+        }
+        int res = msgpack_init(buffer, 0xffff, MSGPACK_OVERFLOW_WRITE_TO_FILE, output_path);
+        if (res != 0) {
+            free(buffer);
+            return RATELMONITOR_STATUS_ERROR;
+        }
+
+        msgpack_encode_uint(buffer, 3); // Number of sample type
+        msgpack_encode_string(buffer, "GPU Usage");
+        msgpack_encode_string(buffer, "%");
+        msgpack_encode_string(buffer, "VRAM Used");
+        msgpack_encode_string(buffer, "bytes");
+        msgpack_encode_string(buffer, "Power Usage");
+        msgpack_encode_string(buffer, "watts");
+
+        msgpack_encode_uint(buffer, gpu_count);
+        for(int i = 0; i < gpu_count; ++i) {
+            ratelmonitor_gpu_t *gpu = &gpus[i];
+            msgpack_encode_uint(buffer, gpu->node_id);
+            msgpack_encode_uint(buffer, gpu->vram_total);
+            msgpack_encode_uint(buffer, gpu->power_cap);
         }
 
         ratelmonitor_sampling_context_t ctx = {0};
         if (status == RATELMONITOR_STATUS_SUCCESS)
             status = ratelmonitor_sampling_init(
-                &ctx, gpus, gpu_count, interval_ms, write_sample, csv,
+                &ctx, gpus, gpu_count, interval_ms, write_sample, buffer,
                 (bool[]){true, true, true});
         if (status == RATELMONITOR_STATUS_SUCCESS)
             status = ratelmonitor_sampling_loop(&ctx, worker_should_stop);
+
+        msgpack_free(buffer);
+        free(buffer);
     }
 
     if (gpus != NULL)
         ratelmonitor_fini(gpus, gpu_count);
-    fclose(csv);
     return status;
 }
 

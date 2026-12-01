@@ -197,6 +197,7 @@ ratelprof_create_kernel_dispatch_activity(
             uintptr_t src_ptr = 0, dst_ptr = 0;
             get_blit_copy_kernel_arg_data(memop, packet->kernarg_address, 
                 &src_ptr, &dst_ptr, &activity->args.memory.copy.size);
+            
             activity->args.memory.copy.src_agent = get_agent_from_ptr((void*)src_ptr);
             activity->args.memory.copy.dst_agent = get_agent_from_ptr((void*)dst_ptr);
         } else if (is_blit_set_kernel(memop)) {

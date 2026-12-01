@@ -131,7 +131,16 @@ consts_helper.profile = {
             arg             = "<launch command>",
             arg_required    = true,
             default         = nil
-        }
+        },
+        ['monitoring'] = {
+            desc            = [[ 
+
+                Enable monitoring of the application by RATELProf.]],
+            sname           = "m",
+            arg             = nil,
+            arg_required    = false,
+            default         = nil
+        },
     }
 }
 
@@ -588,13 +597,21 @@ consts_helper.export = {
     opt = {
         type = {
             desc            = [[ 
-                Possible values are: json, arg-info.
+                Possible values are: json, arg-info, monitoring.
                 Export format type.]],
             sname           = "t",
             arg             = "<type>",
             arg_required    = true,
             default         = nil
-        }
+        },
+        output = {
+            desc            = [[ 
+                Change the prefix of the path to the output file.]],
+            sname           = "o",
+            arg             = "<output_file>",
+            arg_required    = true,
+            default         = nil
+        },
     }
 }
 
