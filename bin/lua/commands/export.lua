@@ -3,7 +3,9 @@ local options_helper = require ("options_helper")
 
 local export = {}
 
-local function to_json(rprofrep, output)
+local function to_json(rprofrep, opt)
+    local output, filename = open_file(rprofrep.basename, opt, "json")
+
     local write = output.write
     local DOMAIN_KERNEL_ID = ratelprof.consts.DOMAIN_KERNEL_ID
 
@@ -143,6 +145,8 @@ local function to_json(rprofrep, output)
     write_line("}")
 
     output:close()
+
+    return filename
 end
 
 
@@ -175,7 +179,9 @@ local function format_call(e)
 end
 
 
-local function to_arg_info(rprofrep, output)
+local function to_arg_info(rprofrep, opt)
+    local output, filename = open_file(rprofrep.basename, opt, "arg-info")
+
     local write = output.write
 
     rprofrep:for_each_rank(function(rank)
@@ -195,6 +201,8 @@ local function to_arg_info(rprofrep, output)
         end)
     end)
     output:close()
+
+    return filename
 end
 
 
@@ -206,6 +214,25 @@ local function open_file(default, opt, ext)
     end
     return output, filename
 end
+
+local function export_monitoring(rprofrep, opt)
+    local filepath = ratelprof.get_opt_val(opt, "output")
+    if not filepath then
+        filepath = rprofrep.basename .. "_monitoring_"
+    end
+
+    local filelist = {}
+
+    rprofrep:for_each_host(function(hostname, reports)
+        local json_filename = filepath..hostname..".json"
+        reports[1]:export_monitoring_to_json(json_filename)
+        filelist[#filelist + 1] = json_filename
+    end)
+
+    return filepath.."[hostname].json", filelist
+end
+
+export.export_monitoring = export_monitoring
 
 function export.process(positional_args, opt)
     local type = ratelprof.get_opt_val(opt, "type")
@@ -219,16 +246,17 @@ function export.process(positional_args, opt)
 
     local handlers = {
         ["json"]     = to_json,
-        ["arg-info"] = to_arg_info
+        ["arg-info"] = to_arg_info,
+        ["monitoring"] = export_monitoring
     }
+
     local fn = handlers[type]
     if not fn then
         Message:error("Unknown export type: "..type)
         os.exit(1)
     end
 
-    local output, filename = open_file(rprofrep.basename, opt, type)
-    fn(rprofrep, output)
+    local filename, _ = fn(rprofrep, opt)
     Message:print("RPROF: Export written to '" .. filename.."'")
 end
 

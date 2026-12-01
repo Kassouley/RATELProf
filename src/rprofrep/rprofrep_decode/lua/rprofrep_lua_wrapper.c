@@ -805,6 +805,16 @@ static int l_context_get_hostname(lua_State* L) {
     return 1;
 }
 
+static int l_context_export_monitoring_to_json(lua_State* L) {
+    rprofrep_decode_context_t *ctx = rprofrep_lua_get_context(L, 1);
+    const char* json_filename = luaL_checkstring(L, 2);
+
+    rprofrep_lua_check(L, rprofrep_export_monitoring_to_json(ctx, json_filename),
+        "failed to export monitoring data to json in path '%s'", json_filename);
+
+    return 0;
+}
+
 static const struct luaL_Reg l_context_metamethods[] = {
     register_class_method(context, __gc),
     {NULL, NULL}
@@ -837,6 +847,7 @@ static const struct luaL_Reg l_context_methods[] = {
     register_class_method(context, string_section_to_json),
     register_class_method(context, get_main_time),
     register_class_method(context, get_hostname),
+    register_class_method(context, export_monitoring_to_json),
     {NULL, NULL}
 };
 
@@ -874,6 +885,7 @@ static const rprofrep_lua_enum_Reg l_rprofrep_decoder_lua_enums[] = {
     register_enum(RPROFREP_SECTION_KERNEL),
     register_enum(RPROFREP_SECTION_OFFSETS),
     register_enum(RPROFREP_SECTION_EVENTS),
+    register_enum(RPROFREP_SECTION_MONITORING),
     register_enum(RPROFREP_NB_SECTIONS),
     register_enum(RPROFREP_NO_SECTION),
     {NULL, 0}

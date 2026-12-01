@@ -22,6 +22,7 @@
 #include "sections/rprofrep_section_offsets.h"
 #include "sections/rprofrep_section_kernel.h"
 #include "sections/rprofrep_section_cid.h"
+#include "sections/rprofrep_section_monitoring.h"
 
 #include "sections/rprofrep_section_ref.h"
 #include "sections/rprofrep_report_section.h"
@@ -41,41 +42,44 @@ rprofrep_status_t default_destroyer(void* sct) {
 }
 
 static section_data_decoder_t __rprofrep_decode_section[RPROFREP_NB_SECTIONS] = {
-    [RPROFREP_SECTION_GLOBAL]   = (section_data_decoder_t) rprofrep_decode_global_section,
-    [RPROFREP_SECTION_STRING]   = (section_data_decoder_t) rprofrep_decode_string_section,
-    [RPROFREP_SECTION_LOCATION] = (section_data_decoder_t) rprofrep_decode_location_section,
-    [RPROFREP_SECTION_GPU_SPEC] = (section_data_decoder_t) rprofrep_decode_gpu_spec_section,
-    [RPROFREP_SECTION_API_DATA] = (section_data_decoder_t) rprofrep_decode_api_data_section,
-    [RPROFREP_SECTION_KERNEL]   = (section_data_decoder_t) rprofrep_decode_kernel_section,
-    [RPROFREP_SECTION_OFFSETS]  = (section_data_decoder_t) rprofrep_decode_offsets_section,
-    [RPROFREP_SECTION_CID]      = (section_data_decoder_t) rprofrep_decode_cid_section,
-    [RPROFREP_SECTION_EVENTS]   = (section_data_decoder_t) default_decoder,
+    [RPROFREP_SECTION_GLOBAL]     = (section_data_decoder_t) rprofrep_decode_global_section,
+    [RPROFREP_SECTION_STRING]     = (section_data_decoder_t) rprofrep_decode_string_section,
+    [RPROFREP_SECTION_LOCATION]   = (section_data_decoder_t) rprofrep_decode_location_section,
+    [RPROFREP_SECTION_GPU_SPEC]   = (section_data_decoder_t) rprofrep_decode_gpu_spec_section,
+    [RPROFREP_SECTION_API_DATA]   = (section_data_decoder_t) rprofrep_decode_api_data_section,
+    [RPROFREP_SECTION_KERNEL]     = (section_data_decoder_t) rprofrep_decode_kernel_section,
+    [RPROFREP_SECTION_OFFSETS]    = (section_data_decoder_t) rprofrep_decode_offsets_section,
+    [RPROFREP_SECTION_CID]        = (section_data_decoder_t) rprofrep_decode_cid_section,
+    [RPROFREP_SECTION_EVENTS]     = (section_data_decoder_t) default_decoder,
+    [RPROFREP_SECTION_MONITORING] = (section_data_decoder_t) rprofrep_decode_monitoring_section,
 };
 
 
 static section_data_destroyer_t __rprofrep_destroy_section[RPROFREP_NB_SECTIONS] = {
-    [RPROFREP_SECTION_GLOBAL]   = (section_data_destroyer_t) rprofrep_free_global_section,
-    [RPROFREP_SECTION_STRING]   = (section_data_destroyer_t) rprofrep_free_string_section,
-    [RPROFREP_SECTION_LOCATION] = (section_data_destroyer_t) rprofrep_free_location_section,
-    [RPROFREP_SECTION_GPU_SPEC] = (section_data_destroyer_t) rprofrep_free_gpu_spec_section,
-    [RPROFREP_SECTION_API_DATA] = (section_data_destroyer_t) rprofrep_free_api_data_section,
-    [RPROFREP_SECTION_KERNEL]   = (section_data_destroyer_t) rprofrep_free_kernel_section,
-    [RPROFREP_SECTION_OFFSETS]  = (section_data_destroyer_t) rprofrep_free_offsets_section,
-    [RPROFREP_SECTION_CID]      = (section_data_destroyer_t) rprofrep_free_cid_section,
-    [RPROFREP_SECTION_EVENTS]   = (section_data_destroyer_t) rprofrep_free_events_section,
+    [RPROFREP_SECTION_GLOBAL]     = (section_data_destroyer_t) rprofrep_free_global_section,
+    [RPROFREP_SECTION_STRING]     = (section_data_destroyer_t) rprofrep_free_string_section,
+    [RPROFREP_SECTION_LOCATION]   = (section_data_destroyer_t) rprofrep_free_location_section,
+    [RPROFREP_SECTION_GPU_SPEC]   = (section_data_destroyer_t) rprofrep_free_gpu_spec_section,
+    [RPROFREP_SECTION_API_DATA]   = (section_data_destroyer_t) rprofrep_free_api_data_section,
+    [RPROFREP_SECTION_KERNEL]     = (section_data_destroyer_t) rprofrep_free_kernel_section,
+    [RPROFREP_SECTION_OFFSETS]    = (section_data_destroyer_t) rprofrep_free_offsets_section,
+    [RPROFREP_SECTION_CID]        = (section_data_destroyer_t) rprofrep_free_cid_section,
+    [RPROFREP_SECTION_EVENTS]     = (section_data_destroyer_t) rprofrep_free_events_section,
+    [RPROFREP_SECTION_MONITORING] = (section_data_destroyer_t) rprofrep_free_monitoring_section,
 };
 
 
 static size_t __rprofprep_section_size[RPROFREP_NB_SECTIONS] = {
-    [RPROFREP_SECTION_GLOBAL]   = sizeof(rprofrep_global_data_t),
-    [RPROFREP_SECTION_STRING]   = sizeof(rprofrep_ref_section_t),
-    [RPROFREP_SECTION_LOCATION] = sizeof(rprofrep_ref_section_t),
-    [RPROFREP_SECTION_GPU_SPEC] = sizeof(rprofrep_gpu_spec_data_t),
-    [RPROFREP_SECTION_API_DATA] = sizeof(rprofrep_ref_section_t),
-    [RPROFREP_SECTION_KERNEL]   = sizeof(rprofrep_ref_section_t),
-    [RPROFREP_SECTION_OFFSETS]  = sizeof(rprofrep_offsets_section_t),
-    [RPROFREP_SECTION_CID]      = sizeof(rprofrep_cid_section_t),
-    [RPROFREP_SECTION_EVENTS]   = sizeof(rprofrep_events_section_t),
+    [RPROFREP_SECTION_GLOBAL]     = sizeof(rprofrep_global_data_t),
+    [RPROFREP_SECTION_STRING]     = sizeof(rprofrep_ref_section_t),
+    [RPROFREP_SECTION_LOCATION]   = sizeof(rprofrep_ref_section_t),
+    [RPROFREP_SECTION_GPU_SPEC]   = sizeof(rprofrep_gpu_spec_data_t),
+    [RPROFREP_SECTION_API_DATA]   = sizeof(rprofrep_ref_section_t),
+    [RPROFREP_SECTION_KERNEL]     = sizeof(rprofrep_ref_section_t),
+    [RPROFREP_SECTION_OFFSETS]    = sizeof(rprofrep_offsets_section_t),
+    [RPROFREP_SECTION_CID]        = sizeof(rprofrep_cid_section_t),
+    [RPROFREP_SECTION_EVENTS]     = sizeof(rprofrep_events_section_t),
+    [RPROFREP_SECTION_MONITORING] = sizeof(rprofrep_monitoring_data_t),
 };
 
 
@@ -84,8 +88,14 @@ rprofrep_status_t rprofrep_decode_section(rprofrep_decode_context_t* ctx, rprofr
 {
     RPROFREP_CHECK_VALID_PTR(ctx);
     RPROFREP_CHECK_VALID_ARG(sct_id < RPROFREP_NB_SECTIONS);
+    void* decoded_data = NULL;
+    size_t size = __rprofprep_section_size[sct_id];
 
-    void* decoded_data = malloc(__rprofprep_section_size[sct_id]);
+    if (size == 0) {
+        return RPROFREP_STATUS_ERROR("Section %d has no size defined.", sct_id);
+    }
+
+    decoded_data = malloc(size);
     RPROFREP_CHECK_ALLOC(decoded_data);
 
     if (sct_id == RPROFREP_SECTION_EVENTS) {

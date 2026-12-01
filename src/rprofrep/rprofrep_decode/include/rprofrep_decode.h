@@ -17,6 +17,7 @@
 #include "sections/rprofrep_section_api_data.h"
 #include "sections/rprofrep_section_offsets.h"
 #include "sections/rprofrep_section_kernel.h"
+#include "sections/rprofrep_section_monitoring.h"
 
 #include "sections/rprofrep_report_section.h"
 #include "sections/rprofrep_section_ref.h"

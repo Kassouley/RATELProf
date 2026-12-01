@@ -43,10 +43,10 @@ function options_helper.parse_string_option(options, name)
     return ratelprof.get_opt_val(options, name)
 end
 
-function options_helper.parse_file_option(options, name, ext)
+function options_helper.parse_file_option(options, name, ext, mode)
     local filepath = ratelprof.get_opt_val(options, name)
     if not filepath then return nil end
-    return ratelprof.fs.open_file(filepath, "r", ext), filepath
+    return ratelprof.fs.open_file(filepath, mode or "r", ext), filepath
 end
 
 function options_helper.parse_json_option(options, name)
