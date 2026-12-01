@@ -86,7 +86,7 @@ ratelprof_time_t ratelprof_ts_to_s(ratelprof_clock_t c)
 }
 
 /* -------------------------------------------------------------------------- */
-/* TSC backend                                                                 */
+/* TSC backend                                                                */
 /* -------------------------------------------------------------------------- */
 
 ratelprof_clock_t ratelprof_get_clock_now_tsc(void)
@@ -139,7 +139,7 @@ void ratelprof_time_init(void)
         time_ns_impl = ratelprof_tsc_to_ns;
         time_us_impl = ratelprof_tsc_to_us;
         time_ms_impl = ratelprof_tsc_to_ms;
-        time_s_impl = ratelprof_tsc_to_s;
+        time_s_impl  = ratelprof_tsc_to_s;
         LOG(LOG_LEVEL_DEBUG, "Using clock backend: TSC (cycles per ns: %f)\n", cycles_per_ns);
     }
     else {
@@ -148,7 +148,7 @@ void ratelprof_time_init(void)
         time_ns_impl = ratelprof_ts_to_ns;
         time_us_impl = ratelprof_ts_to_us;
         time_ms_impl = ratelprof_ts_to_ms;
-        time_s_impl = ratelprof_ts_to_s;
+        time_s_impl  = ratelprof_ts_to_s;
         LOG(LOG_LEVEL_DEBUG, "Using clock backend: MONOTONIC\n");
     }
 }
