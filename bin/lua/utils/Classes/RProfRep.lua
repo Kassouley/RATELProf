@@ -433,4 +433,10 @@ function RProfRep:for_each_report_file(callback)
     end
 end
 
+function RProfRep:for_each_host(callback)
+    for hostname, reports in pairs(self.reports_per_machine) do
+        callback(hostname, reports)
+    end
+end
+
 return RProfRep
