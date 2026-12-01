@@ -3,6 +3,8 @@ local summary   = require ("commands.visualize.summary")
 local csv       = require ("commands.visualize.csv")
 local breakdown = require ("commands.visualize.breakdown")
 local summarize = require ("commands.summarize")
+local export    = require ("commands.export")
+
 local RProfRep  = require ("utils.Classes.RProfRep")
 local RProfVis  = require ("commands.visualize.RProfVis")
 local FileStructure = require ("utils.Classes.FileStructure")
@@ -25,6 +27,7 @@ function visualize.process(positional_args, options_values)
         data = {
             csv = {},
             gpus = {},
+            monitoring_per_host = {},
             traces = {},
             stats = "statistics.js",
             cpu_breakdown = "cpu_breakdown.js",
@@ -32,6 +35,7 @@ function visualize.process(positional_args, options_values)
             analyze = "analyze.js",
             summary = "summary.js",
             timeline = "timeline.js",
+            monitoring = "monitoring.js",
             misc = "misc.js"
         }
     })
@@ -49,6 +53,21 @@ function visualize.process(positional_args, options_values)
     summary.process_summary_data(rprofrep, fs, summary_data, summary_dataset)
     csv.process_csv_data(fs, summary_data)
     breakdown.process_breakdown_report(fs, summary_data)
+
+    local _, filelist = export.export_monitoring(rprofrep, {
+        output = fs.data.monitoring_per_host:path().."/"
+    })
+    local __MONITORING_DATA__ = {}
+    for _, file in ipairs(filelist) do
+        local new_file = ratelprof.utils.json_to_js(file, "window.currentMonitoring")
+        -- Remove first dir if exists (e.g., "test/data/monitoring_per_host/" => "data/monitoring_per_host/")
+        new_file = new_file:gsub("^[^/]+/", "", 1)
+
+        table.insert(__MONITORING_DATA__, new_file)
+    end
+    fs.data.monitoring:write("const __MONITORING_DATA__=", JSON:encode(__MONITORING_DATA__))
+
+
     rprofvis:write_jsfile(fs)
 
     fs.data.misc:write([[document.title = document.title + " - ]], ratelprof.fs.basename(output), [[";]])
