@@ -48,7 +48,6 @@ static void add_memory_activity_data_to_buffer(
 
         uint8_t src_type = src_agent_obj ? src_agent_obj->type : 0;
         uint8_t dst_type = dst_agent_obj ? dst_agent_obj->type : 0;
-        event_name = get_copy_name(src_type, dst_type);
         if (src_type == 1) {
             gpu_handle = src_agent_handle;
             other_handle = dst_agent_handle;
@@ -56,6 +55,16 @@ static void add_memory_activity_data_to_buffer(
             gpu_handle = dst_agent_handle;
             other_handle = src_agent_handle;
         }
+
+        if (is_blit_copy_kernel(memop) && gpu_handle != activity->args.memory.blit.agent.handle) {
+            LOG(LOG_LEVEL_WARN, "GPU handle mismatch: expected %llu, got %llu", activity->args.memory.blit.agent.handle, gpu_handle);
+            gpu_handle = activity->args.memory.blit.agent.handle;
+            src_type = 2;
+            dst_type = 2;
+        }
+
+        event_name = get_copy_name(src_type, dst_type);
+
     } else {
         gpu_handle = activity->args.memory.blit.agent.handle;
         event_name = "Memset";
