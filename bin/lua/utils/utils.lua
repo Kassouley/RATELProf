@@ -220,6 +220,31 @@ function utils.json_to_js(filename, varname, output)
     return output
 end
 
+function utils.csv_to_js(filename, varname, output)
+
+    if not ratelprof.fs.exists(filename) then
+        return nil
+    end
+
+    -- write prefixed JS
+    output = output or ratelprof.fs.remove_extension(filename)..'.js'
+
+    local f2 = ratelprof.fs.open_file(output, "w")
+
+    f2:write(varname, "=`\n")
+    f2:close()
+
+    ratelprof.fs.cat(filename, output)
+
+    f2 = ratelprof.fs.open_file(output, "a")
+    f2:write("`")
+    f2:close()
+
+    ratelprof.fs.rm(filename)
+
+    return output
+end
+
 
 
 function utils.get_filter(start, stop, only_main, dur, filter_type)
