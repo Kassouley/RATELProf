@@ -25,14 +25,16 @@ const char* get_kernel_name(uint64_t kernel_object)
 
 char* get_copy_name(uint32_t src_type, uint32_t dst_type)
 {
-    static char* table[2][2] = {
-        /* dst = 0            dst = 1                           */
-        { "CopyHostToHost",   "CopyHostToDevice" },  /* src = 0 */
-        { "CopyDeviceToHost", "CopyDeviceToDevice" } /* src = 1 */
+    static char* table[3][3] = {
+        /* dst = 0             dst = 1                dst = 2                             */
+        { "CopyHostToHost",    "CopyHostToDevice",    "CopyHostToUnknown"},    /* src = 0 */
+        { "CopyDeviceToHost",  "CopyDeviceToDevice",  "CopyDeviceToUnknown" }, /* src = 1 */
+        { "CopyUnknownToHost", "CopyUnknownToDevice", "CopyUnknownToUnknown" } /* src = 2 */
     };
 
-    if (src_type > 1 || dst_type > 1)
-        return "CopyUnknown";
+    if (src_type > 2 || dst_type > 2) {
+        LOG(LOG_LEVEL_FATAL, "Should not happen: invalid src_type (%u) or dst_type (%u) for copy name lookup.\n", src_type, dst_type);
+    }
 
     return table[src_type][dst_type];
 }
