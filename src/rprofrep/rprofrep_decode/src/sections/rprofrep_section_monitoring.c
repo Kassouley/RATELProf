@@ -54,6 +54,9 @@ rprofrep_status_t rprofrep_export_monitoring_to_json(rprofrep_decode_context_t* 
     uint8_t* buffer = data->raw_buffer;
     size_t offset = 0;
 
+
+	if (data->raw_size == 0) return RPROFREP_STATUS_SUCCESS;
+
     uint64_t nsample_type = __read_mp_int(buffer, &offset);
 
     fwrite("{\n\t\"labels\": [", 1, 14, json_file);
