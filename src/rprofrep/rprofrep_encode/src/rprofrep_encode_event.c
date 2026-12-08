@@ -71,7 +71,7 @@ static void add_memory_activity_data_to_buffer(
         }
 
         if (is_blit_copy_kernel(memop) && gpu_handle != activity->args.memory.blit.agent.handle) {
-            LOG(LOG_LEVEL_WARN, "GPU handle mismatch: expected %llu, got %llu", activity->args.memory.blit.agent.handle, gpu_handle);
+            LOG(LOG_LEVEL_WARN, "GPU handle mismatch: expected %llu, got %llu\n", activity->args.memory.blit.agent.handle, gpu_handle);
             gpu_handle = activity->args.memory.blit.agent.handle;
             src_type = 2;
             dst_type = 2;
