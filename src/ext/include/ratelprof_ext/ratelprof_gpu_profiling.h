@@ -154,7 +154,7 @@ static inline hsa_agent_t get_agent_from_ptr(void* ptr) {
     hsa_status_t s = CALL_PROF_FUNC(hsa_amd_pointer_info, ptr, &info, NULL, NULL, NULL);
 
     if (s != HSA_STATUS_SUCCESS || info.type == HSA_EXT_POINTER_TYPE_UNKNOWN) {
-        LOG(LOG_LEVEL_WARN, "pointer query failed\n");
+        LOG(LOG_LEVEL_WARN, "pointer query failed (ptr: %p, type: %d)\n", ptr, info.type);
         return (hsa_agent_t){0};
     }
 
