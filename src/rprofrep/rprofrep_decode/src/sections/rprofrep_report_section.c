@@ -97,6 +97,7 @@ rprofrep_status_t rprofrep_decode_section(rprofrep_decode_context_t* ctx, rprofr
 
     decoded_data = malloc(size);
     RPROFREP_CHECK_ALLOC(decoded_data);
+    memset(decoded_data, 0, size);
 
     if (sct_id == RPROFREP_SECTION_EVENTS) {
         RPROFREP_CHECK_CALL(rprofrep_decode_events_section(ctx, decoded_data));

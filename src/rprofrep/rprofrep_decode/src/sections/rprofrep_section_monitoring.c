@@ -44,6 +44,11 @@ rprofrep_status_t rprofrep_export_monitoring_to_json(rprofrep_decode_context_t* 
     rprofrep_monitoring_data_t* data = NULL;
     RPROFREP_CHECK_CALL(rprofrep_get_section(ctx, RPROFREP_SECTION_MONITORING, (void**)&data));
 
+    if (!data->raw_buffer || data->raw_size == 0) {
+        printf("No monitoring data available to export.\n");
+        return RPROFREP_STATUS_SUCCESS;
+    }
+
     // Write raw buffer in JSON format
     // In this implementation, raw buffer contains JSON as string, so we can just write it to the file
     FILE* json_file = fopen(json_filename, "w");

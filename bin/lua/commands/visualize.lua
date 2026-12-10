@@ -60,10 +60,11 @@ function visualize.process(positional_args, options_values)
     local __MONITORING_DATA__ = {}
     for _, file in ipairs(filelist) do
         local new_file = ratelprof.utils.json_to_js(file, "window.currentMonitoring")
-        -- Remove first dir if exists (e.g., "test/data/monitoring_per_host/" => "data/monitoring_per_host/")
-        new_file = new_file:gsub("^[^/]+/", "", 1)
-
-        table.insert(__MONITORING_DATA__, new_file)
+        if new_file then
+            -- Remove first dir if exists (e.g., "test/data/monitoring_per_host/" => "data/monitoring_per_host/")
+            new_file = new_file:gsub("^[^/]+/", "", 1)
+            table.insert(__MONITORING_DATA__, new_file)
+        end
     end
     fs.data.monitoring:write("const __MONITORING_DATA__=", JSON:encode(__MONITORING_DATA__))
 
