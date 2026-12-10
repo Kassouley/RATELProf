@@ -52,9 +52,10 @@ ratelprof_status_t activity_callback(ratelprof_domain_t domain, const void* acti
 
 static inline const char* get_context_id() {
     uint32_t pid = get_pid();
-    uint64_t time = ratelprof_get_experiment_start_epoch();
+    ratelprof_clock_t c = ratelprof_get_real_timespec();
+    uint64_t time = ratelprof_ts_to_ns(c);
     static char context_id[64];
-    snprintf(context_id, sizeof(context_id), "pid_%u_time_%lu", pid, time);
+    snprintf(context_id, sizeof(context_id), "%u%lu", pid, time);
     return context_id;
 }
 
@@ -64,14 +65,25 @@ static inline char* get_report_filename() {
     int rank = get_mpi_rank_from_env();  // returns -1 if not in MPI
 
     const char* base_filename = get_output_file();
+
     if (rank >= 0) {
-        snprintf(filename, sizeof(filename), "rank_%d_%s", rank, base_filename);
+        const char* last_slash = strrchr(base_filename, '/');
+
+        if (last_slash) {
+            // Preserve directory and prefix only the filename
+            size_t dir_len = (size_t)(last_slash - base_filename + 1);
+            snprintf(filename, sizeof(filename), "%.*srank_%d_%s", 
+                     (int)dir_len, base_filename, rank, last_slash + 1);
+        } else {
+            // No directory component
+            snprintf(filename, sizeof(filename), "rank_%d_%s", rank, base_filename);
+        }
     } else {
         snprintf(filename, sizeof(filename), "%s", base_filename);
     }
+
     return filename;
 }
-
 
 ratelprof_status_t ratelprof_plugin_initialize(ratelprof_plugin_t** plugin) 
 {
