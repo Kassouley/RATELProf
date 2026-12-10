@@ -28,6 +28,7 @@ ratelprof_object_tracking_pool_init()
 
     ratelprof_object_tracking_pool_t* otp = (ratelprof_object_tracking_pool_t*)malloc(sizeof(ratelprof_object_tracking_pool_t));
     if (!otp) return RATELPROF_STATUS_MALLOC_FAILED;
+    memset(otp, 0, sizeof(ratelprof_object_tracking_pool_t));
 
     otp->is_barrier_packet_tracked = is_set_domain("RATELPROF_DOMAIN_BARRIERAND") && is_set_domain("RATELPROF_DOMAIN_BARRIEROR");
     otp->is_kernel_packet_tracked  = is_set_domain("RATELPROF_DOMAIN_KERNEL");
