@@ -39,6 +39,8 @@ static void add_memory_activity_data_to_buffer(
     if (is_blit_copy_kernel(memop) || memop == RATELPROF_MEMORY_OP_SDMA_COPY) {
         uint64_t src_agent_handle = activity->args.memory.copy.src_agent.handle;
         uint64_t dst_agent_handle = activity->args.memory.copy.dst_agent.handle;
+        uint8_t src_type = activity->args.memory.copy.src_type;
+        uint8_t dst_type = activity->args.memory.copy.dst_type;
 
         ratelprof_agent_object_t* src_agent_obj = NULL;
         ratelprof_agent_object_t* dst_agent_obj = NULL;
@@ -46,8 +48,9 @@ static void add_memory_activity_data_to_buffer(
         ratelprof_object_tracking_pool_get_agent_from_handle(src_agent_handle, (void*)&src_agent_obj);
         ratelprof_object_tracking_pool_get_agent_from_handle(dst_agent_handle, (void*)&dst_agent_obj);
 
-        uint8_t src_type = src_agent_obj ? src_agent_obj->type : 2;
-        uint8_t dst_type = dst_agent_obj ? dst_agent_obj->type : 2;
+        // If the agent object is not found, default to type 2 (unknown)
+        src_type = src_agent_obj ? src_agent_obj->type : src_type;
+        dst_type = dst_agent_obj ? dst_agent_obj->type : dst_type;
 
         if (src_type == 1) {
             gpu_handle = src_agent_handle;
@@ -55,6 +58,14 @@ static void add_memory_activity_data_to_buffer(
         } else if (dst_type == 1) {
             gpu_handle = dst_agent_handle;
             other_handle = src_agent_handle;
+        } else if (src_type == 0) {
+            gpu_handle = dst_agent_handle;
+            dst_type = 1; // fallback to device if src is host and dst is unknown
+            other_handle = src_agent_handle;
+        } else if (dst_type == 0) {
+            gpu_handle = src_agent_handle;
+            src_type = 1; // fallback to device if dst is host and src is unknown
+            other_handle = dst_agent_handle;
         }
 
         if (is_blit_copy_kernel(memop) && gpu_handle != activity->args.memory.blit.agent.handle) {

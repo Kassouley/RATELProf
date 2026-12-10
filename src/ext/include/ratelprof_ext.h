@@ -45,7 +45,9 @@ typedef enum {
 
 typedef struct copy_args_s {
     hsa_agent_t src_agent;
+    uint8_t src_type;
     hsa_agent_t dst_agent;
+    uint8_t dst_type;
     size_t size;
 } copy_args_t;
 

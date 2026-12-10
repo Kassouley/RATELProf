@@ -107,6 +107,8 @@ static inline ratelprof_status_t ratelprof_intercept_copy(hsa_agent_t dst_agent,
     activity->args.memory.memop          = RATELPROF_MEMORY_OP_SDMA_COPY;
     activity->args.memory.copy.src_agent = src_agent;
     activity->args.memory.copy.dst_agent = dst_agent;
+    activity->args.memory.copy.src_type = 2;
+    activity->args.memory.copy.dst_type = 2;
     activity->args.memory.copy.size      = size;
     activity->args.memory.engine_id      = engine_id;
 
@@ -147,17 +149,23 @@ static inline void __dispatch_callback_function(void* arg)
 }
 
 
-static inline hsa_agent_t get_agent_from_ptr(void* ptr) {
+static inline hsa_agent_t get_agent_from_ptr(void* ptr, uint8_t* type) {
     hsa_amd_pointer_info_t info = {0};
     info.size = sizeof(info);
 
     hsa_status_t s = CALL_PROF_FUNC(hsa_amd_pointer_info, ptr, &info, NULL, NULL, NULL);
 
-    if (s != HSA_STATUS_SUCCESS || info.type == HSA_EXT_POINTER_TYPE_UNKNOWN) {
+    if (info.type == HSA_EXT_POINTER_TYPE_UNKNOWN) {
+        *type = 0; // CPU type but unknown agent
+        return (hsa_agent_t){0};
+    }
+    if (s != HSA_STATUS_SUCCESS || info.type != HSA_EXT_POINTER_TYPE_HSA) {
         LOG(LOG_LEVEL_WARN, "pointer query failed (ptr: %p, type: %d)\n", ptr, info.type);
+        *type = 2; // Unknown type and unknown agent
         return (hsa_agent_t){0};
     }
 
+    *type = 2; // Unknown type, but known agent
     return info.agentOwner;
 }
 
@@ -197,9 +205,12 @@ ratelprof_create_kernel_dispatch_activity(
             uintptr_t src_ptr = 0, dst_ptr = 0;
             get_blit_copy_kernel_arg_data(memop, packet->kernarg_address, 
                 &src_ptr, &dst_ptr, &activity->args.memory.copy.size);
+
+            activity->args.memory.copy.src_type = 2;
+            activity->args.memory.copy.dst_type = 2;
             
-            activity->args.memory.copy.src_agent = get_agent_from_ptr((void*)src_ptr);
-            activity->args.memory.copy.dst_agent = get_agent_from_ptr((void*)dst_ptr);
+            activity->args.memory.copy.src_agent = get_agent_from_ptr((void*)src_ptr, &activity->args.memory.copy.src_type);
+            activity->args.memory.copy.dst_agent = get_agent_from_ptr((void*)dst_ptr, &activity->args.memory.copy.dst_type);
         } else if (is_blit_set_kernel(memop)) {
             get_blit_fill_kernel_arg_data(memop, packet->kernarg_address, 
                 &activity->args.memory.fill.pattern, &activity->args.memory.fill.pattern_size, &activity->args.memory.fill.size);
