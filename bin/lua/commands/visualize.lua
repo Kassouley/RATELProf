@@ -40,12 +40,13 @@ function visualize.process(positional_args, options_values)
         }
     })
 
+    ratelprof.fs.cpdir(ratelprof.consts._HTML_DIR, output)
+    ratelprof.fs.rmdirrf(output.."/data")
+
     fs:generate()
 
     local rprofvis = RProfVis:new(rprofrep, fs.data.traces:path(), bucket_size, start, stop, pids, gpus)
     rprofvis:generate()
-
-    ratelprof.fs.cpdir(ratelprof.consts._HTML_DIR, output)
 
     options_values["save-json"] = fs.data.csv:path()
     local summary_data = summarize.get_summary(rprofrep, options_values)

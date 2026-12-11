@@ -483,6 +483,74 @@ static int l_fileutils_rmdir(lua_State *L) {
     return 0;
 }
 
+// Function: fileutils.rmdirrf(path: string) -> nil
+static int __rmdirrf(const char *path) {
+    struct stat st;
+    if (lstat(path, &st) != 0) {
+        return errno == ENOENT ? 0 : -1;
+    }
+
+    if (!S_ISDIR(st.st_mode)) return unlink(path);
+
+    DIR *dir = opendir(path);
+    if (!dir) return -1;
+
+    struct dirent *entry;
+    int saved_errno = 0;
+    for (;;) {
+        errno = 0;
+        entry = readdir(dir);
+        if (!entry) {
+            saved_errno = errno;
+            break;
+        }
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) continue;
+
+        size_t path_len = strlen(path);
+        size_t name_len = strlen(entry->d_name);
+        char *child = malloc(path_len + name_len + 2);
+        if (!child) {
+            saved_errno = errno;
+            break;
+        }
+        snprintf(child, path_len + name_len + 2, "%s/%s", path, entry->d_name);
+        int result = __rmdirrf(child);
+        int child_errno = errno;
+        free(child);
+        if (result != 0) {
+            saved_errno = child_errno;
+            break;
+        }
+    }
+
+    if (closedir(dir) != 0 && saved_errno == 0) saved_errno = errno;
+    if (saved_errno != 0) {
+        errno = saved_errno;
+        return -1;
+    }
+    return rmdir(path);
+}
+
+static int l_fileutils_rmdirrf(lua_State *L) {
+    char *path = fileutils_get_path(L, 1);
+
+    size_t len = strlen(path);
+    while (len > 1 && path[len - 1] == '/') path[--len] = '\0';
+
+    const char *base = strrchr(path, '/');
+    base = base ? base + 1 : path;
+    if (strcmp(path, "/") == 0 || strcmp(base, ".") == 0 || strcmp(base, "..") == 0) {
+        free(path);
+        fileutils_error(L, "refusing to remove root or dot path");
+    }
+
+    if (__rmdirrf(path) != 0) {
+        fileutils_error(L, "cannot remove directory recursively '%s'", path);
+    }
+    free(path);
+    return 0;
+}
+
 // Function: fileutils.listdir(path: string) -> table
 static int l_fileutils_listdir(lua_State *L) {
     char *path = fileutils_get_path(L, 1);
@@ -663,6 +731,7 @@ static const struct luaL_Reg fileutils[] = {
     register_function(is_file),
     register_function(mkdir),
     register_function(rmdir),
+    register_function(rmdirrf),
     register_function(cpdir),
     register_function(listdir),
     register_function(check_in_env),
