@@ -18,6 +18,16 @@ static inline uint64_t rdtsc(void)
     __asm__ volatile ("rdtsc" : "=A"(x));
     return x;
 }
+
+static inline uint64_t rdtsc_serialized(void)
+{
+    uint64_t x;
+    asm volatile("lfence\n\t"
+                 "rdtsc\n\t"
+                 : "=A"(x));
+
+    return x;
+}
 #elif defined(__amd64__) || defined(__x86_64__)
 static inline uint64_t rdtsc(void)
 {
@@ -25,6 +35,18 @@ static inline uint64_t rdtsc(void)
     __asm__ volatile ("rdtsc" : "=a"(lo), "=d"(hi));
     return ((uint64_t)hi << 32) | lo;
 }
+
+static inline uint64_t rdtsc_serialized(void)
+{
+    uint32_t lo, hi;
+    asm volatile("lfence\n\t"
+                 "rdtsc\n\t"
+                 : "=a"(lo), "=d"(hi)
+                 :
+                 : "memory");
+    return ((uint64_t)hi << 32) | lo;
+}
+
 #else
 #error "RDTSC is not supported on this architecture."
 #endif
@@ -32,30 +54,25 @@ static inline uint64_t rdtsc(void)
 static double cycles_per_ns = 0.0;
 
 /* -------------------------------------------------------------------------- */
-/* TSC calibration                                                             */
+/* TSC calibration                                                            */
 /* -------------------------------------------------------------------------- */
 
 static void calibrate_tsc(void)
 {
-    struct timespec start, end;
-
-    clock_gettime(CLOCK_MONOTONIC_RAW, &start);
-    uint64_t t0 = rdtsc();
+    // ratelprof_clock_t start = ratelprof_get_clock_now_timespec();
+    uint64_t t0 = rdtsc_serialized();
 
     sleep(1);
 
-    uint64_t t1 = rdtsc();
-    clock_gettime(CLOCK_MONOTONIC_RAW, &end);
+    uint64_t t1 = rdtsc_serialized();
+    // ratelprof_clock_t end = ratelprof_get_clock_now_timespec();
 
-    uint64_t elapsed_ns =
-        (uint64_t)(end.tv_sec - start.tv_sec) * 1000000000ULL +
-        (uint64_t)(end.tv_nsec - start.tv_nsec);
-
-    cycles_per_ns = (double)(t1 - t0) / (double)elapsed_ns;
+    // uint64_t elapsed_ns = ratelprof_ts_to_ns(end) - ratelprof_ts_to_ns(start);
+    cycles_per_ns = (double)(t1 - t0) / (double)1e9;
 }
 
 /* -------------------------------------------------------------------------- */
-/* MONOTONIC backend                                                           */
+/* MONOTONIC backend                                                          */
 /* -------------------------------------------------------------------------- */
 
 ratelprof_clock_t ratelprof_get_clock_now_timespec(void)
@@ -117,7 +134,7 @@ ratelprof_time_t ratelprof_tsc_to_s(ratelprof_clock_t c)
 }
 
 /* -------------------------------------------------------------------------- */
-/* Runtime dispatch                                                            */
+/* Runtime dispatch                                                           */
 /* -------------------------------------------------------------------------- */
 
 static ratelprof_clock_t (*clock_now_impl)(void);
@@ -154,7 +171,7 @@ void ratelprof_time_init(void)
 }
 
 /* -------------------------------------------------------------------------- */
-/* Public API                                                                  */
+/* Public API                                                                 */
 /* -------------------------------------------------------------------------- */
 
 ratelprof_clock_t ratelprof_get_clock_now(void)
