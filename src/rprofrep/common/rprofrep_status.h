@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <stdarg.h>
+#include <errno.h>
 
 
 // Internal helper
@@ -183,19 +184,20 @@ static inline void rprofrep_log_status(rprofrep_status_t status) {
 
 
 // ===== RPROFREP_CHECK_FOPEN =====
-#define _RPROFREP_CHECK_FOPEN_1(ptr) \
-    RPROFREP_CHECK_FOPEN_2(ptr, (void)0)
+#define _RPROFREP_CHECK_FOPEN_1(ptr, filepath) \
+    RPROFREP_CHECK_FOPEN_2(ptr, filepath, (void)0)
 
-#define RPROFREP_CHECK_FOPEN_2(ptr, cleanup_block) \
+#define RPROFREP_CHECK_FOPEN_2(ptr, filepath, cleanup_block) \
     do {                                           \
         if ((ptr) == NULL) {                       \
+            int errnum = errno;                    \
             cleanup_block;                         \
-            return RPROFREP_STATUS_FILE_ERROR("Cannot open the file %s.", filepath);   \
+            return RPROFREP_STATUS_FILE_ERROR("Cannot open the file %s. (%s)", filepath, strerror(errnum));   \
         }                                          \
     } while (0)
 
 #define RPROFREP_CHECK_FOPEN(...) \
-    _RPROFREP_GET_MACRO2(__VA_ARGS__, RPROFREP_CHECK_FOPEN_2, _RPROFREP_CHECK_FOPEN_1)(__VA_ARGS__)
+    _RPROFREP_GET_MACRO3(__VA_ARGS__, RPROFREP_CHECK_FOPEN_2, _RPROFREP_CHECK_FOPEN_1)(__VA_ARGS__)
 
 
 #endif // RPROFREP_STATUS_H

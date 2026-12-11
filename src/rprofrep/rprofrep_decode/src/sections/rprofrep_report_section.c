@@ -92,7 +92,7 @@ rprofrep_status_t rprofrep_decode_section(rprofrep_decode_context_t* ctx, rprofr
     size_t size = __rprofprep_section_size[sct_id];
 
     if (size == 0) {
-        return RPROFREP_STATUS_ERROR("Section %d has no size defined.", sct_id);
+        return RPROFREP_STATUS_ERROR("Section %d has no size defined.\n", sct_id);
     }
 
     decoded_data = malloc(size);
@@ -156,14 +156,16 @@ rprofrep_status_t rprofrep_export_section(rprofrep_decode_context_t* ctx, rprofr
     int dst_flags = O_WRONLY | O_CREAT | (mode == 1 ? 0 : O_TRUNC);
 
     int src_fd = fileno(ctx->handle);
-    if (src_fd < 0) return RPROFREP_STATUS_FILE_ERROR("Cannot get fd for handle %x", ctx->handle);
+    if (src_fd < 0) 
+        return RPROFREP_STATUS_FILE_ERROR("Cannot get fd for handle %x (%s)\n", ctx->handle, strerror(errno));
 
     int dst_fd = open(filename, dst_flags, 0644);
-    if (dst_fd < 0) return RPROFREP_STATUS_FILE_ERROR("Cannot open destination file %s", filename);
+    if (dst_fd < 0) 
+        return RPROFREP_STATUS_FILE_ERROR("Cannot open destination file %s (%s)\n", filename, strerror(errno));
 
     if (mode == 1 && lseek(dst_fd, 0, SEEK_END) == (off_t)-1) {
         close(dst_fd);
-        return RPROFREP_STATUS_FILE_ERROR("Cannot seek to end of destination file %s", filename);
+        return RPROFREP_STATUS_FILE_ERROR("Cannot seek to end of destination file %s (%s)\n", filename, strerror(errno));
     }
 
     off_t off = (off_t)offset;
@@ -173,7 +175,7 @@ rprofrep_status_t rprofrep_export_section(rprofrep_decode_context_t* ctx, rprofr
         ssize_t sent = sendfile(dst_fd, src_fd, &off, remaining);
         if (sent <= 0) {
             close(dst_fd);
-            return RPROFREP_STATUS_FILE_ERROR("sendfile failed");
+            return RPROFREP_STATUS_FILE_ERROR("sendfile failed (%s)\n", strerror(errno));
         }
 
         remaining -= sent;

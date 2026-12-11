@@ -42,7 +42,7 @@ rprofrep_status_t rprofrep_decode_string_section(
     uint64_t num_strings = __read_uint64(buffer, &nentries_offset);
 
     if (num_strings > 0) {
-        rprofrep_init_ref_section(data_out, num_strings, sizeof(char*));
+        RPROFREP_CHECK_CALL(rprofrep_init_ref_section(data_out, num_strings, sizeof(char*)));
         char **strings  = (char**) data_out->entries;
 
         for (uint64_t i = 0; i < num_strings; i++) {
@@ -156,7 +156,7 @@ rprofrep_status_t rprofrep_to_json_string_section(
     RPROFREP_CHECK_VALID_PTR(ctx, json_filename, dst_mode);
 
     FILE *f = fopen(json_filename, dst_mode);
-    if (!f) return RPROFREP_STATUS_FILE_ERROR("Cannot open file '%s'", json_filename);
+    RPROFREP_CHECK_FOPEN(f, json_filename);
 
     rprofrep_ref_section_t* ref_sct = NULL;
     RPROFREP_CHECK_CALL(rprofrep_get_section(ctx, RPROFREP_SECTION_STRING, (void**)&ref_sct));

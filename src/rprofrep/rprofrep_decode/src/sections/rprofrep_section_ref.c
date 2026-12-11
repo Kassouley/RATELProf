@@ -14,7 +14,6 @@
 #include "sections/rprofrep_section_ref.h"
 
 
-
 rprofrep_status_t rprofrep_init_ref_section(
     rprofrep_ref_section_t* out, 
     uint64_t nentries, 

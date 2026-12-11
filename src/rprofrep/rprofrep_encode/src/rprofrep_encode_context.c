@@ -28,7 +28,7 @@ rprofrep_status_t rprofrep_encode_context_init(
     snprintf(c->exp_tmp_dir, sizeof(c->exp_tmp_dir), "/tmp/rprofrep_%s", context_id);
 
     if (mkdir(c->exp_tmp_dir, 0755) != 0 && errno != EEXIST) {
-        return RPROFREP_STATUS_FILE_ERROR("Cannot create directory '%s'\n", c->exp_tmp_dir);
+        return RPROFREP_STATUS_FILE_ERROR("Cannot create directory '%s' (%s).\n", c->exp_tmp_dir, strerror(errno));
     }
 
 
@@ -80,7 +80,7 @@ rprofrep_status_t rprofrep_encode_context_destroy(rprofrep_encode_context_t* ctx
     char cmd[256];
     snprintf(cmd, sizeof(cmd), "rm -rf %s", ctx->exp_tmp_dir);
     if (system(cmd) != 0) {
-        return RPROFREP_STATUS_FILE_ERROR("Cannot delete directory '%s'\n", ctx->exp_tmp_dir);
+        return RPROFREP_STATUS_FILE_ERROR("Cannot delete directory '%s' (%s).\n", ctx->exp_tmp_dir, strerror(errno));
     }
 
     free(ctx);

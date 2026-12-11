@@ -107,7 +107,7 @@ rprofrep_status_t rprofrep_get_event(
     
     uint8_t magic = bread8(&header_buffer);
     if (magic != 0xc1) {
-        return RPROFREP_STATUS_INVALID_EVENT("Missing magic byte\n");
+        return RPROFREP_STATUS_INVALID_EVENT("Missing magic byte.\n");
     }
 
     uint64_t event_size = 0;
@@ -120,13 +120,13 @@ rprofrep_status_t rprofrep_get_event(
     else if (b == 0xcf) event_size = bread64(&header_buffer); // uint64
  
     if (event_size == 0) {
-        return RPROFREP_STATUS_INVALID_EVENT("Invalid size value\n");
+        return RPROFREP_STATUS_INVALID_EVENT("Invalid size value.\n");
     }
 
     size_t offset = 0;
     uint8_t* event_buf = header_buffer - event_size + 1;
     if (event_buf < buffer_start) {
-        return RPROFREP_STATUS_INVALID_EVENT("Event size exceeds group buffer\n");
+        return RPROFREP_STATUS_INVALID_EVENT("Event size exceeds group buffer.\n");
     }
     
     uint8_t* next_header_buffer = event_buf - 1;
@@ -136,7 +136,7 @@ rprofrep_status_t rprofrep_get_event(
 
     // The next event, whatever its group, must start with the magic byte
     if (next_header_buffer >= global_buffer && *next_header_buffer != 0xc1) {
-        return RPROFREP_STATUS_INVALID_EVENT("The next event is not valid");
+        return RPROFREP_STATUS_INVALID_EVENT("The next event is not valid.\n");
     }
 
     uint64_t id    = __read_mp_uint(event_buf, &offset);

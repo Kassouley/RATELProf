@@ -43,7 +43,7 @@ rprofrep_status_t rprofrep_decode_api_data_section(
     uint64_t num_api_datas = __read_uint64(buffer, &nentries_offset);
 
     if (num_api_datas > 0) {
-        rprofrep_init_ref_section(data_out, num_api_datas, sizeof(rprofrep_api_data_entry_t));
+        RPROFREP_CHECK_CALL(rprofrep_init_ref_section(data_out, num_api_datas, sizeof(rprofrep_api_data_entry_t)));
         api_datas = (rprofrep_api_data_entry_t*) data_out->entries;
 
         for (uint64_t i = 0; i < num_api_datas; i++) {

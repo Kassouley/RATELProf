@@ -36,12 +36,12 @@ rprofrep_status_t rprofrep_decode_kernel_section(
     uint64_t nentries = __read_uint64(buffer, &nentries_offset);
 
     if (nentries > 0) {
-        rprofrep_init_ref_section(data_out, nentries, sizeof(rprofrep_kernel_static_data_t));
+        RPROFREP_CHECK_CALL(rprofrep_init_ref_section(data_out, nentries, sizeof(rprofrep_kernel_static_data_t)));
         entries = (rprofrep_kernel_static_data_t*) data_out->entries;
 
         for (uint64_t i = 0; i < nentries; i++) {
             uint64_t str_id = __read_mp_uint(buffer, &offset);
-            rprofrep_get_string_by_id(ctx, str_id, &entries[i].kernel_name);
+            RPROFREP_CHECK_CALL(rprofrep_get_string_by_id(ctx, str_id, &entries[i].kernel_name));
             entries[i].kernel_strid         = str_id;
             entries[i].kernel_object        = __read_mp_uint(buffer, &offset);
             entries[i].group_segment_size   = __read_mp_uint(buffer, &offset);

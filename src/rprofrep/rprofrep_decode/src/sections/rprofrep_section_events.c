@@ -3,8 +3,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <sys/mman.h>
-#include <sys/stat.h>
-#include <fcntl.h>
+#include <errno.h>
 #include <unistd.h>
 
 #include "rprofrep_status.h"
@@ -20,7 +19,8 @@ rprofrep_status_t rprofrep_decode_events_section(rprofrep_decode_context_t* ctx,
     RPROFREP_CHECK_VALID_PTR(ctx, ctx->handle);
 
     int fd = fileno(ctx->handle);
-    if (fd < 0) return RPROFREP_STATUS_FILE_ERROR("Cannot get fd for handle %x", ctx->handle);
+    if (fd < 0) 
+        return RPROFREP_STATUS_FILE_ERROR("Cannot get fd for handle %x (%s).\n", ctx->handle, strerror(errno));
 
     size_t events_offset = ctx->header.sections[RPROFREP_SECTION_EVENTS].offset;
     size_t events_size   = ctx->header.sections[RPROFREP_SECTION_EVENTS].size;

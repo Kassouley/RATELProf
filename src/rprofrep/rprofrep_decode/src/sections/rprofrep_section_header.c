@@ -22,7 +22,7 @@ rprofrep_status_t rprofrep_decode_header_section(rprofrep_decode_context_t* ctx)
     size_t readed = fread(buffer, 1, sizeof(rprofrep_header_section_t), ctx->handle);
 
     if (readed != sizeof(rprofrep_header_section_t)) {
-        return RPROFREP_STATUS_INVALID_REPORT("Failed to read the RATELProf report header\n");
+        return RPROFREP_STATUS_INVALID_REPORT("Failed to read the RATELProf report header.\n");
     }
 
     size_t size = ctx->size;
@@ -32,7 +32,7 @@ rprofrep_status_t rprofrep_decode_header_section(rprofrep_decode_context_t* ctx)
     __read_bytes(out->magic, buffer, &offset);
 
     if (strncmp(out->magic, RPROFREP_FILE_MAGIC, sizeof(out->magic)) != 0) {
-        return RPROFREP_STATUS_INVALID_REPORT("This file is not a valid RATELProf report (invalid magic)\n");
+        return RPROFREP_STATUS_INVALID_REPORT("This file is not a valid RATELProf report (invalid magic).\n");
     }
 
     __read_bytes(out->report_version, buffer, &offset);
@@ -57,7 +57,7 @@ rprofrep_status_t rprofrep_decode_header_section(rprofrep_decode_context_t* ctx)
 
     if (size < offset + total_size) {
         free(buffer);
-        return RPROFREP_STATUS_INVALID_REPORT("The report file is truncated or corrupted (size mismatch)\n");
+        return RPROFREP_STATUS_INVALID_REPORT("The report file is truncated or corrupted (size mismatch).\n");
     }
 
     free(buffer);

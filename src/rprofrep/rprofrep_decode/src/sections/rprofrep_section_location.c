@@ -35,15 +35,15 @@ rprofrep_status_t rprofrep_decode_location_section(
     uint64_t nentries = __read_uint64(buffer, &nentries_offset);
 
     if (nentries > 0) {
-        rprofrep_init_ref_section(data_out, nentries, sizeof(rprofrep_location_entry_t));
+        RPROFREP_CHECK_CALL(rprofrep_init_ref_section(data_out, nentries, sizeof(rprofrep_location_entry_t)));
         rprofrep_location_entry_t* entries = (rprofrep_location_entry_t*) data_out->entries;
 
         for (uint64_t i = 0; i < nentries; i++) {
             entries[i].return_address = __read_mp_uint(buffer, &offset);
             entries[i].base_address = __read_mp_uint(buffer, &offset);
-            rprofrep_get_string_by_id(ctx, __read_mp_uint(buffer, &offset), &entries[i].objectfile);
-            rprofrep_get_string_by_id(ctx, __read_mp_uint(buffer, &offset), &entries[i].function);
-            rprofrep_get_string_by_id(ctx, __read_mp_uint(buffer, &offset), &entries[i].filename);
+            RPROFREP_CHECK_CALL(rprofrep_get_string_by_id(ctx, __read_mp_uint(buffer, &offset), &entries[i].objectfile));
+            RPROFREP_CHECK_CALL(rprofrep_get_string_by_id(ctx, __read_mp_uint(buffer, &offset), &entries[i].function));
+            RPROFREP_CHECK_CALL(rprofrep_get_string_by_id(ctx, __read_mp_uint(buffer, &offset), &entries[i].filename));
             entries[i].line = __read_mp_uint(buffer, &offset);
         }
     }

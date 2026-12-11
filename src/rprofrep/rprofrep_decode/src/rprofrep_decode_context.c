@@ -16,7 +16,7 @@ rprofrep_status_t rprofrep_decode_context_init(
     RPROFREP_CHECK_VALID_PTR(filepath, ctx);
 
     ctx->handle = fopen(filepath, "rb");
-    RPROFREP_CHECK_FOPEN(ctx->handle);
+    RPROFREP_CHECK_FOPEN(ctx->handle, filepath);
 
     ctx->size = get_file_size(filepath);
 
@@ -37,7 +37,7 @@ rprofrep_status_t rprofrep_decode_context_free(rprofrep_decode_context_t* ctx) {
 
     for (size_t i = 0; i < RPROFREP_NB_SECTIONS; i++)
     {
-        rprofrep_destroy_section(ctx, i);
+        RPROFREP_CHECK_CALL(rprofrep_destroy_section(ctx, i));
     }
 
     if (ctx->handle) {

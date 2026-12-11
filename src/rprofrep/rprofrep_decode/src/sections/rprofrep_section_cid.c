@@ -40,6 +40,7 @@ rprofrep_status_t rprofrep_decode_cid_section(
 
     if (num_cids > 0) {
         out->cid_table = ht_create(num_cids);
+        RPROFREP_CHECK_ALLOC(out->cid_table);
 
         for (uint64_t i = 0; i < num_cids; i++) {
             uint64_t cid_key = __read_mp_uint(buffer, &offset);
@@ -64,7 +65,7 @@ rprofrep_status_t rprofrep_get_cid_tuple(
 
     rprofrep_cid_tuple_t cid_value = ht_get(data->cid_table, cid_key);
     if (cid_value.group_id == HT_DEFAULT_VALUE.group_id && cid_value.offset == HT_DEFAULT_VALUE.offset) {
-        return RPROFREP_STATUS_NOT_FOUND("CID not found in the table");
+        return RPROFREP_STATUS_NOT_FOUND("CID not found in the table.\n");
     }
 
     *out = cid_value;

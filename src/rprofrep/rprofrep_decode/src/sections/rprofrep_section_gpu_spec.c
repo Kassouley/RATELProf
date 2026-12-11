@@ -30,7 +30,7 @@ rprofrep_status_t rprofrep_decode_gpu_spec_section(
     rprofrep_gpu_spec_data_t* out
 ) {
     if(lsgpu_read_gpu_data_from_buffer(out, buffer, size) != 0) {
-        return RPROFREP_STATUS_ERROR("lsgpu: failed");
+        return RPROFREP_STATUS_ERROR("lsgpu: failed.\n");
     }
 
     return RPROFREP_STATUS_SUCCESS;

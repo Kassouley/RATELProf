@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 
 #include "rprofrep_status.h"
 
@@ -51,10 +52,8 @@ rprofrep_status_t rprofrep_export_monitoring_to_json(rprofrep_decode_context_t* 
     // Write raw buffer in JSON format
     // In this implementation, raw buffer contains JSON as string, so we can just write it to the file
     FILE* json_file = fopen(json_filename, "w");
-    if (!json_file) {
-        return RPROFREP_STATUS_FILE_ERROR("Cannot open file '%s' for writing\n", json_filename);
-    }
-
+    RPROFREP_CHECK_FOPEN(json_file, json_filename);
+  
     uint8_t* buffer = data->raw_buffer;
     size_t offset = 0;
 
